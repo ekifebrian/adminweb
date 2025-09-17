@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Tool - NIK Checker License Manager</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        
+        .server-status {
+            background: #e0f2fe;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #bae6fd;
+        }
+        
+        .login-section {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .admin-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #1d4ed8;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #15803d;
+        }
+        
+        .card {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8fafc;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .tab-navigation {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .tab-btn {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            width: auto;
+        }
+        
+        .tab-btn.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-navigation {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ NIK Checker License Manager</h1>
+            <p>Admin Tool untuk Mengelola License Key</p>
+        </header>
+        
+        <div class="server-status" id="serverStatus">
+            🔄 Mengecek status server...
+        </div>
+        
+        <div class="login-section" id="loginSection">
+            <div class="card">
+                <h2>🔐 Admin Login</h2>
+                <div class="form-group">
+                    <label for="adminKey">Admin Key:</label>
+                    <input type="password" id="adminKey" placeholder="Masukkan admin key">
+                </div>
+                <div class="form-group">
+                    <label for="serverUrl">Server URL:</label>
+                    <input type="text" id="serverUrl" value="https://licenseserverr-aeb3a843fdaa.herokuapp.com">
+                </div>
+                <button onclick="login()">Login</button>
+            </div>
+        </div>
+        
+        <div class="admin-content" id="adminContent">
+            <div class="alert" id="alertBox"></div>
+            
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="showTab('generate')">➕ Generate License</button>
+                <button class="tab-btn" onclick="showTab('manage')">📋 Manage Licenses</button>
+                <button class="tab-btn" onclick="showTab('tools')">🛠️ Tools</button>
+            </div>
+            
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalLicenses">0</div>
+                        <div>Total Licenses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeLicenses">0</div>
+                        <div>Active Licenses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="inactiveLicenses">0</div>
+                        <div>Inactive Licenses</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📈 Recent Activity</h3>
+                    <div id="recentActivity">Memuat aktivitas...</div>
+                </div>
+            </div>
+            
+            <div id="tab-generate" class="tab-content">
+                <div class="card">
+                    <h3>🆕 Generate New License</h3>
+                    <div class="form-group">
+                        <label for="licenseDays">Duration (days):</label>
+                        <select id="licenseDays">
+                            <option value="1">1 Day</option>
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="365">365 Days</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="licenseCount">Number of licenses:</label>
+                        <input type="number" id="licenseCount" value="1" min="1" max="100">
+                    </div>
+                    <button class="btn-success" onclick="generateLicenses()">Generate Licenses</button>
+                </div>
+                
+                <div class="card" id="generatedLicenses" style="display: none;">
+                    <h3>✅ Generated Licenses</h3>
+                    <div id="licenseResults"></div>
+                    <button onclick="exportLicenses()">💾 Export to Text File</button>
+                </div>
+            </div>
+            
+            <div id="tab-manage" class="tab-content">
+                <div class="card">
+                    <h3>📋 License List</h3>
+                    <div class="form-group">
+                        <input type="text" id="searchLicense" placeholder="🔍 Search licenses..." onkeyup="searchLicenses()">
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table id="licensesTable">
+                            <thead>
+                                <tr>
+                                    <th>License Key</th>
+                                    <th>Status</th>
+                                    <th>HWID</th>
+                                    <th>Duration</th>
+                                    <th>Expiry Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="licensesBody">
+                                <tr>
+                                    <td colspan="6">Memuat data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-tools" class="tab-content">
+                <div class="card">
+                    <h3>🛠️ License Tools</h3>
+                    <div class="form-group">
+                        <label for="targetLicense">License Key:</label>
+                        <input type="text" id="targetLicense" placeholder="Masukkan license key">
+                    </div>
+                    <button class="btn-warning" onclick="resetLicense()">🔄 Reset Activation</button>
+                    <button class="btn-danger" onclick="deleteLicense()">🗑️ Delete License</button>
+                </div>
+                
+                <div class="card">
+                    <h3>📊 Export Data</h3>
+                    <button onclick="exportAllData()">💾 Export All Data to CSV</button>
+                    <button onclick="printLicenseList()">🖨️ Print License List</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAdminKey = '';
+        let currentServerUrl = '';
+        let allLicenses = [];
+        
+        // Check server status on load
+        async function checkServerStatus() {
+            const statusElement = document.getElementById('serverStatus');
+            try {
+                const response = await fetch('https://licenseserverr-aeb3a843fdaa.herokuapp.com/');
+                if (response.ok) {
+                    statusElement.innerHTML = '✅ Server Online - https://licenseserverr-aeb3a843fdaa.herokuapp.com/';
+                    statusElement.style.background = '#dcfce7';
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch (error) {
+                statusElement.innerHTML = '❌ Server Offline - Silakan coba lagi nanti';
+                statusElement.style.background = '#fee2e2';
+            }
+        }
+        
+        // Login function
+        function login() {
+            const adminKey = document.getElementById('adminKey').value;
+            const serverUrl = document.getElementById('serverUrl').value;
+            
+            if (!adminKey) {
+                showAlert('Please enter admin key', 'error');
+                return;
+            }
+            
+            currentAdminKey = adminKey;
+            currentServerUrl = serverUrl;
+            
+            // Test the admin key
+            testAdminKey().then(success => {
+                if (success) {
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('adminContent').style.display = 'block';
+                    loadLicenses();
+                    startAutoRefresh();
+                } else {
+                    showAlert('Invalid admin key', 'error');
+                }
+            });
+        }
+        
+        // Test admin key
+        async function testAdminKey() {
+            try {
+                const response = await fetch(`${currentServerUrl}/admin/list_licenses`, {
+                    headers: {
+                        'X-Admin-Key': currentAdminKey
+                    }
+                });
+                return response.ok;
+            } catch (error) {
+                return false;
+            }
+        }
+        
+        // Show alert message
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Load licenses
+        async function loadLicenses() {
+            try {
+                const response = await fetch(`${currentServerUrl}/admin/list_licenses`, {
+                    headers: {
+                        'X-Admin-Key': currentAdminKey
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        allLicenses = data.licenses;
+                        displayLicenses(allLicenses);
+                        updateStats(allLicenses);
+                    } else {
+                        showAlert('Failed to load licenses', 'error');
+                    }
+                } else {
+                    showAlert('Server error', 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error', 'error');
+            }
+        }
+        
+        // Display licenses in table
+        function displayLicenses(licenses) {
+            const tbody = document.getElementById('licensesBody');
+            
+            if (Object.keys(licenses).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No licenses found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            Object.entries(licenses).forEach(([key, data]) => {
+                const tr = document.createElement('tr');
+                
+                const statusClass = data.status === 'Aktif' ? 'status-active' : 'status-inactive';
+                const shortHwid = data.hwid ? data.hwid.substring(0, 12) + '...' : 'Not activated';
+                
+                tr.innerHTML = `
+                    <td>${key}</td>
+                    <td><span class="status-badge ${statusClass}">${data.status}</span></td>
+                    <td title="${data.hwid || ''}">${shortHwid}</td>
+                    <td>${data.durasi}</td>
+                    <td>${data.kedaluwarsa}</td>
+                    <td>
+                        <button onclick="resetLicense('${key}')" style="width: auto; padding: 5px 10px; margin: 2px;">🔄</button>
+                        <button onclick="deleteLicense('${key}')" class="btn-danger" style="width: auto; padding: 5px 10px; margin: 2px;">🗑️</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Update statistics
+        function updateStats(licenses) {
+            const total = Object.keys(licenses).length;
+            const active = Object.values(licenses).filter(license => license.status === 'Aktif').length;
+            const inactive = total - active;
+            
+            document.getElementById('totalLicenses').textContent = total;
+            document.getElementById('activeLicenses').textContent = active;
+            document.getElementById('inactiveLicenses').textContent = inactive;
+        }
+        
+        // Generate licenses
+        async function generateLicenses() {
+            const days = document.getElementById('licenseDays').value;
+            const count = document.getElementById('licenseCount').value;
+            
+            try {
+                const responses = await Promise.all(
+                    Array.from({ length: count }, () => 
+                        fetch(`${currentServerUrl}/admin/generate_license`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Admin-Key': currentAdminKey
+                            },
+                            body: JSON.stringify({ duration_days: parseInt(days) })
+                        })
+                    )
+                );
+                
+                const results = await Promise.all(responses.map(res => res.json()));
+                const successful = results.filter(result => result.success);
+                
+                if (successful.length > 0) {
+                    showAlert(`Generated ${successful.length} licenses successfully`, 'success');
+                    displayGeneratedLicenses(successful);
+                    loadLicenses(); // Reload the list
+                } else {
+                    showAlert('Failed to generate licenses', 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error', 'error');
+            }
+        }
+        
+        // Display generated licenses
+        function displayGeneratedLicenses(licenses) {
+            const container = document.getElementById('licenseResults');
+            const generatedSection = document.getElementById('generatedLicenses');
+            
+            container.innerHTML = '';
+            licenses.forEach(license => {
+                const div = document.createElement('div');
+                div.style.padding = '10px';
+                div.style.border = '1px solid #ddd';
+                div.style.margin = '5px 0';
+                div.style.borderRadius = '4px';
+                div.innerHTML = `
+                    <strong>${license.license_key}</strong><br>
+                    Expiry: ${license.expiry_date}
+                `;
+                container.appendChild(div);
+            });
+            
+            generatedSection.style.display = 'block';
+        }
+        
+        // Reset license activation
+        async function resetLicense(licenseKey = null) {
+            const key = licenseKey || document.getElementById('targetLicense').value;
+            
+            if (!key) {
+                showAlert('Please enter license key', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${currentServerUrl}/admin/reset_license`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Admin-Key': currentAdminKey
+                    },
+                    body: JSON.stringify({ license_key: key })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('License reset successfully', 'success');
+                    loadLicenses();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error', 'error');
+            }
+        }
+        
+        // Delete license
+        async function deleteLicense(licenseKey = null) {
+            const key = licenseKey || document.getElementById('targetLicense').value;
+            
+            if (!key) {
+                showAlert('Please enter license key', 'error');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete license ${key}? This action cannot be undone.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${currentServerUrl}/admin/remove_license`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Admin-Key': currentAdminKey
+                    },
+                    body: JSON.stringify({ license_key: key })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('License deleted successfully', 'success');
+                    loadLicenses();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error', 'error');
+            }
+        }
+        
+        // Search licenses
+        function searchLicenses() {
+            const searchTerm = document.getElementById('searchLicense').value.toLowerCase();
+            
+            if (!searchTerm) {
+                displayLicenses(allLicenses);
+                return;
+            }
+            
+            const filtered = Object.fromEntries(
+                Object.entries(allLicenses).filter(([key, data]) => 
+                    key.toLowerCase().includes(searchTerm) ||
+                    (data.hwid && data.hwid.toLowerCase().includes(searchTerm)) ||
+                    data.status.toLowerCase().includes(searchTerm)
+                )
+            );
+            
+            displayLicenses(filtered);
+        }
+        
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Activate selected button
+            document.querySelector(`.tab-btn[onclick="showTab('${tabName}')"]`).classList.add('active');
+            
+            // Load data if needed
+            if (tabName === 'manage') {
+                loadLicenses();
+            }
+        }
+        
+        // Auto refresh data
+        function startAutoRefresh() {
+            setInterval(loadLicenses, 30000); // Refresh every 30 seconds
+        }
+        
+        // Export licenses to file
+        function exportLicenses() {
+            const licenses = document.getElementById('licenseResults').innerText;
+            const blob = new Blob([licenses], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'licenses.txt';
+            a.click();
+        }
+        
+        // Initialize
+        checkServerStatus();
+    </script>
+</body>
+</html>
